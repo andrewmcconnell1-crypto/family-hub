@@ -2,8 +2,8 @@ import { CalendarDays, FolderOpen, Home, Image, Settings } from 'lucide-react'
 
 const TABS = [
   { id: 'home', label: 'Home', icon: Home },
-  { id: 'planner', label: 'Planner', icon: CalendarDays },
-  { id: 'documents', label: 'Docs', icon: FolderOpen },
+  { id: 'planner', label: 'Calendar', icon: CalendarDays },
+  { id: 'documents', label: 'Docs & Lists', icon: FolderOpen },
   { id: 'photos', label: 'Photos', icon: Image },
   { id: 'family', label: 'Setup', icon: Settings },
 ]

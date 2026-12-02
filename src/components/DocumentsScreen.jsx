@@ -10,7 +10,7 @@ import { getFile } from '../lib/fileStore.js'
 import { addDays, formatDateKey, toDateKey, todayKey } from '../utils/dateUtils.js'
 import { useFileUrl } from '../hooks/useFileUrl.js'
 
-export default function DocumentsScreen({ data, addDocument, updateDocument, removeDocument }) {
+export default function DocumentsScreen({ tabs, data, addDocument, updateDocument, removeDocument }) {
   const [filter, setFilter] = useState('all')
   const [sheet, setSheet] = useState(null) // null | { doc? }
 
@@ -25,7 +25,7 @@ export default function DocumentsScreen({ data, addDocument, updateDocument, rem
   return (
     <div className="screen">
       <header className="screen-header screen-header-row planner-header">
-        <h1>Documents</h1>
+        {tabs || <h1>Documents</h1>}
         <button type="button" className="primary-button" onClick={() => setSheet({})}>
           <Plus size={18} aria-hidden="true" /> Add
         </button>

@@ -158,7 +158,7 @@ export default function HomeScreen({
       <div className="card-title-row week-strip-header">
         <h2>This week</h2>
         <button type="button" className="link-button" onClick={() => onNavigate('week')}>
-          Planner
+          Calendar
         </button>
       </div>
       {weekDays.map((day) => (

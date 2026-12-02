@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import TabBar from './components/TabBar.jsx'
 import HomeScreen from './components/HomeScreen.jsx'
 import PlannerScreen from './components/PlannerScreen.jsx'
-import DocumentsScreen from './components/DocumentsScreen.jsx'
+import DocsListsScreen from './components/DocsListsScreen.jsx'
 import PhotosScreen from './components/PhotosScreen.jsx'
 import FamilyScreen from './components/FamilyScreen.jsx'
 import SignInScreen from './components/SignInScreen.jsx'
@@ -27,20 +27,31 @@ import { App as CapacitorApp } from '@capacitor/app'
 
 const LOCAL_ONLY_KEY = 'treehouse:localOnly'
 const PLANNER_MODE_KEY = 'treehouse:plannerMode'
+const DOCS_MODE_KEY = 'treehouse:docsMode'
 const WALLPAPER_KEY = 'treehouse:wallpaper'
 
 export default function App() {
   const [tab, setTab] = useState('home')
-  // Which of the Planner's top tabs (week | calendar | todos) is active.
-  // Lives here so Home's shortcut links can deep-link straight to a view,
-  // and is remembered per device so the Planner reopens where you left it.
+  // Which view of the Calendar tab (week | calendar) is active. Lives here so
+  // Home's shortcut links can deep-link straight to a view, and is remembered
+  // per device so the tab reopens where you left it.
   const [plannerMode, setPlannerModeState] = useState(() => {
     const saved = localStorage.getItem(PLANNER_MODE_KEY)
-    return saved === 'calendar' || saved === 'todos' || saved === 'lists' ? saved : 'week'
+    return saved === 'calendar' ? 'calendar' : 'week'
   })
   const setPlannerMode = (mode) => {
     localStorage.setItem(PLANNER_MODE_KEY, mode)
     setPlannerModeState(mode)
+  }
+
+  // Which view of the Docs & Lists tab (documents | todos | lists) is active.
+  const [docsMode, setDocsModeState] = useState(() => {
+    const saved = localStorage.getItem(DOCS_MODE_KEY)
+    return saved === 'todos' || saved === 'lists' ? saved : 'documents'
+  })
+  const setDocsMode = (mode) => {
+    localStorage.setItem(DOCS_MODE_KEY, mode)
+    setDocsModeState(mode)
   }
 
   // A specific Planner item to open when we land there, set by Home's
@@ -53,27 +64,34 @@ export default function App() {
   // Planner tab.
   const navigate = (target) => {
     setPlannerFocus(null)
-    if (target === 'week' || target === 'calendar' || target === 'todos' || target === 'lists') {
+    if (target === 'week' || target === 'calendar') {
       setPlannerMode(target)
       setTab('planner')
+      return
+    }
+    if (target === 'todos' || target === 'lists' || target === 'documents') {
+      setDocsMode(target)
+      setTab('documents')
       return
     }
     setTab(target)
   }
 
-  // Open a specific event or to-do (or just a calendar date) in the Planner —
-  // used by the clickable items on Home.
+  // Open a specific event, to-do or calendar date — used by Home's clickable
+  // items. Events/dates land on the Calendar tab; to-dos on the Docs & Lists tab.
   const openItem = (target) => {
     if (target.type === 'todo') {
-      setPlannerMode('todos')
+      setDocsMode('todos')
       setPlannerFocus({ kind: 'todo', id: target.id })
-    } else if (target.type === 'event') {
-      setPlannerMode('calendar')
+      setTab('documents')
+      return
+    }
+    if (target.type === 'event') {
       setPlannerFocus({ kind: 'event', id: target.id, date: target.date })
     } else {
-      setPlannerMode('calendar')
       setPlannerFocus({ kind: 'date', date: target.date })
     }
+    setPlannerMode('calendar')
     setTab('planner')
   }
   const auth = useAuth()
@@ -111,10 +129,13 @@ export default function App() {
     if (!Capacitor.isNativePlatform()) return undefined
     const go = (url) => {
       const target = /^app\.nest\.family:\/\/go\/(calendar|todos|home)/.exec(url || '')?.[1]
-      if (target === 'calendar' || target === 'todos') {
-        setPlannerMode(target)
-        setPlannerFocus(null)
+      setPlannerFocus(null)
+      if (target === 'calendar') {
+        setPlannerMode('calendar')
         setTab('planner')
+      } else if (target === 'todos') {
+        setDocsMode('todos')
+        setTab('documents')
       } else if (target === 'home') {
         setTab('home')
       }
@@ -270,11 +291,14 @@ export default function App() {
           />
         )}
         {tab === 'documents' && (
-          <DocumentsScreen
-            data={store.data}
-            addDocument={store.addDocument}
-            updateDocument={store.updateDocument}
-            removeDocument={actions.removeDocument}
+          <DocsListsScreen
+            mode={docsMode}
+            onModeChange={(mode) => {
+              setPlannerFocus(null)
+              setDocsMode(mode)
+            }}
+            store={actions}
+            focus={plannerFocus}
           />
         )}
         {tab === 'photos' && (
