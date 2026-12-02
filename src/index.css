@@ -1319,6 +1319,14 @@ button {
 
 .mode-tabs {
   display: inline-flex;
+  /* Shrink and scroll within the header row so the four pills never push the
+     action button off the edge on a narrow phone. */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   gap: 0.25rem;
   background: var(--surface);
   border: 2px solid var(--ink);
@@ -1327,8 +1335,13 @@ button {
   box-shadow: 3px 3px 0 var(--shadow-ink);
 }
 
+.mode-tabs::-webkit-scrollbar {
+  display: none;
+}
+
 .mode-tab {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 0.3rem;
   border: none;
@@ -1336,7 +1349,7 @@ button {
   color: var(--text-muted);
   font-weight: 600;
   font-size: 0.85rem;
-  padding: 0.45rem 0.75rem;
+  padding: 0.45rem 0.65rem;
   border-radius: 999px;
   white-space: nowrap;
 }
@@ -1744,6 +1757,176 @@ button {
 .plan-add-save {
   min-height: 40px;
   padding: 0.4rem 1rem;
+}
+
+/* --- Checklists (shopping etc.) ------------------------------------------- */
+
+.checklist-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.checklist-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.checklist-card-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.checklist-card-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.checklist-card-sub {
+  font-size: 0.85rem;
+}
+
+.checklist-card-arrow {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.checklist-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.checklist-name,
+.checklist-name-input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.checklist-name {
+  border: 0;
+  background: none;
+  padding: 0.1rem 0.2rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.checklist-name-input {
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0.35rem 0.55rem;
+  outline: none;
+}
+
+.checklist-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+
+.checklist-add-input {
+  flex: 1;
+  min-width: 0;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.checklist-add-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 3px 3px 0 var(--accent);
+}
+
+.checklist-add-btn {
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 2px 2px 0 var(--shadow-ink);
+}
+
+.checklist-add-btn:disabled {
+  opacity: 0.5;
+}
+
+.checklist-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.checklist-items > .checklist-item:last-child {
+  border-bottom: 0;
+}
+
+.checklist-item-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.checklist-item.is-done .checklist-item-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.checklist-item-remove {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  border-radius: 8px;
+}
+
+.checklist-empty {
+  margin: 0.25rem 0;
+}
+
+.checklist-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
 }
 /* Drop the divider under the last row so it doesn't add a line before the
    card's bottom padding. */

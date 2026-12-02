@@ -457,6 +457,67 @@ export function useFamilyStore(user, ownerId) {
     })
   }, [])
 
+  // Checklists: simple named tick-off lists (shopping, packing, ...).
+  const addChecklist = useCallback((name) => {
+    const id = makeId('list')
+    setData((d) => ({
+      ...d,
+      checklists: [...(d.checklists || []), { id, name, items: [] }],
+    }))
+    return id
+  }, [])
+
+  const renameChecklist = useCallback((id, name) => {
+    setData((d) => ({
+      ...d,
+      checklists: (d.checklists || []).map((l) => (l.id === id ? { ...l, name } : l)),
+    }))
+  }, [])
+
+  const removeChecklist = useCallback((id) => {
+    setData((d) => ({ ...d, checklists: (d.checklists || []).filter((l) => l.id !== id) }))
+  }, [])
+
+  const addChecklistItem = useCallback((listId, text) => {
+    setData((d) => ({
+      ...d,
+      checklists: (d.checklists || []).map((l) =>
+        l.id === listId
+          ? { ...l, items: [...l.items, { id: makeId('item'), text, done: false }] }
+          : l,
+      ),
+    }))
+  }, [])
+
+  const toggleChecklistItem = useCallback((listId, itemId) => {
+    setData((d) => ({
+      ...d,
+      checklists: (d.checklists || []).map((l) =>
+        l.id === listId
+          ? { ...l, items: l.items.map((it) => (it.id === itemId ? { ...it, done: !it.done } : it)) }
+          : l,
+      ),
+    }))
+  }, [])
+
+  const removeChecklistItem = useCallback((listId, itemId) => {
+    setData((d) => ({
+      ...d,
+      checklists: (d.checklists || []).map((l) =>
+        l.id === listId ? { ...l, items: l.items.filter((it) => it.id !== itemId) } : l,
+      ),
+    }))
+  }, [])
+
+  const clearCheckedItems = useCallback((listId) => {
+    setData((d) => ({
+      ...d,
+      checklists: (d.checklists || []).map((l) =>
+        l.id === listId ? { ...l, items: l.items.filter((it) => !it.done) } : l,
+      ),
+    }))
+  }, [])
+
   // Undo support: restore a previous data snapshot wholesale, and purge file
   // blobs once a delete is final (its undo window expired).
   const restore = useCallback((snapshot) => {
@@ -500,6 +561,13 @@ export function useFamilyStore(user, ownerId) {
     updatePlanItem,
     removePlanItem,
     copyWeekPlan,
+    addChecklist,
+    renameChecklist,
+    removeChecklist,
+    addChecklistItem,
+    toggleChecklistItem,
+    removeChecklistItem,
+    clearCheckedItems,
     restore,
     purgeFiles,
   }

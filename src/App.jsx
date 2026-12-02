@@ -36,7 +36,7 @@ export default function App() {
   // and is remembered per device so the Planner reopens where you left it.
   const [plannerMode, setPlannerModeState] = useState(() => {
     const saved = localStorage.getItem(PLANNER_MODE_KEY)
-    return saved === 'calendar' || saved === 'todos' ? saved : 'week'
+    return saved === 'calendar' || saved === 'todos' || saved === 'lists' ? saved : 'week'
   })
   const setPlannerMode = (mode) => {
     localStorage.setItem(PLANNER_MODE_KEY, mode)
@@ -53,7 +53,7 @@ export default function App() {
   // Planner tab.
   const navigate = (target) => {
     setPlannerFocus(null)
-    if (target === 'week' || target === 'calendar' || target === 'todos') {
+    if (target === 'week' || target === 'calendar' || target === 'todos' || target === 'lists') {
       setPlannerMode(target)
       setTab('planner')
       return

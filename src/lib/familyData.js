@@ -114,6 +114,9 @@ export function emptyData() {
     // Disposable "map out my week" notes: short text pinned to a date, tagged
     // to people. Not calendar events — no time, reminders or recurrence.
     weekPlans: [],
+    // Simple tick-off lists (shopping, packing, ...). Each has a name and an
+    // ordered list of { id, text, done } items.
+    checklists: [],
   }
 }
 
@@ -257,6 +260,19 @@ export function normalizeData(raw) {
       addedAt: '',
     }),
     weekPlans: normalizeList(raw.weekPlans, ['id', 'date', 'text'], {}),
+    checklists: Array.isArray(raw.checklists)
+      ? raw.checklists
+          .filter((l) => l && typeof l === 'object' && isNonEmptyString(l.id) && isNonEmptyString(l.name))
+          .map((l) => ({
+            id: l.id,
+            name: l.name,
+            items: Array.isArray(l.items)
+              ? l.items
+                  .filter((it) => it && typeof it === 'object' && isNonEmptyString(it.id) && isNonEmptyString(it.text))
+                  .map((it) => ({ id: it.id, text: it.text, done: it.done === true }))
+              : [],
+          }))
+      : [],
     externalCalendars: Array.isArray(raw.externalCalendars)
       ? raw.externalCalendars
           .filter(
@@ -315,7 +331,8 @@ export function hasContent(data) {
     data.documents.length > 0 ||
     data.photos.length > 0 ||
     data.externalCalendars.length > 0 ||
-    (data.weekPlans?.length || 0) > 0
+    (data.weekPlans?.length || 0) > 0 ||
+    (data.checklists?.length || 0) > 0
   )
 }
 

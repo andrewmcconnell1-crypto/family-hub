@@ -1,4 +1,5 @@
 import CalendarScreen from './CalendarScreen.jsx'
+import ChecklistsScreen from './ChecklistsScreen.jsx'
 import TodosScreen from './TodosScreen.jsx'
 import WeekScreen from './WeekScreen.jsx'
 
@@ -6,6 +7,7 @@ const MODES = [
   { id: 'week', label: 'Week' },
   { id: 'calendar', label: 'Calendar' },
   { id: 'todos', label: 'To-dos' },
+  { id: 'lists', label: 'Lists' },
 ]
 
 // One bottom-bar destination, three views: Week, Calendar and To-dos share
@@ -53,6 +55,22 @@ export default function PlannerScreen({
         removeTodo={store.removeTodo}
         clearDoneTodos={store.clearDoneTodos}
         focus={focus?.kind === 'todo' ? focus : null}
+      />
+    )
+  }
+
+  if (mode === 'lists') {
+    return (
+      <ChecklistsScreen
+        tabs={tabs}
+        data={store.data}
+        addChecklist={store.addChecklist}
+        renameChecklist={store.renameChecklist}
+        removeChecklist={store.removeChecklist}
+        addChecklistItem={store.addChecklistItem}
+        toggleChecklistItem={store.toggleChecklistItem}
+        removeChecklistItem={store.removeChecklistItem}
+        clearCheckedItems={store.clearCheckedItems}
       />
     )
   }
